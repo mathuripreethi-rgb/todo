@@ -16,6 +16,7 @@ class _SignupViewState extends State<SignupView> {
 
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  RegExp passValidRegX = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$',);
 
   final FirebaseAuth auth = FirebaseAuth.instance;
 
@@ -90,6 +91,18 @@ class _SignupViewState extends State<SignupView> {
                     inputFormatters: [
                       FilteringTextInputFormatter.deny(RegExp(r'\s')),
                     ],
+                    validator:  (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Enter your password';
+                      }
+                      if (!passValidRegX.hasMatch(value)) {
+                        return 'Password must contain upper,lower,number & symbol';
+                      }
+                      if (value.length < 8) {
+                        return 'Password must be 8+ characters';
+                      }
+                      return null;
+                    },
                     decoration: InputDecoration(
                       hintText: 'Password',
                       filled: true,

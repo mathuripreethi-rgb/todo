@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../controller/task_controller.dart';
 import '../shimmer/home_tag_category_card_shimmer.dart';
 import 'login_view.dart';
@@ -10,6 +11,7 @@ class HomeView extends StatelessWidget {
   final TaskController controller = Get.put(TaskController());
   final TextEditingController textController = TextEditingController();
   DateTime? currentBackPressTime;
+  final GoogleSignIn googleSignIn = GoogleSignIn();
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +25,7 @@ class HomeView extends StatelessWidget {
               padding: const EdgeInsets.only(right: 8.0),
               child: InkWell(
                 onTap: () async {
-                  await FirebaseAuth.instance.signOut();
-                  Get.offAll(const LoginView());
+                  logoutUser();
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -217,4 +218,22 @@ class HomeView extends StatelessWidget {
     }
     return Future.value(true);
   }
+
+  Future<void> logoutUser() async {
+    try {
+      await FirebaseAuth.instance.signOut();
+      await googleSignIn.signOut();
+      Get.offAll(const LoginView());
+    } catch (e) {
+      Get.snackbar(
+        "Logout Error",
+        e.toString(),
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      print('Logout Error: ' + e.toString());
+    }
+  }
+
 }
